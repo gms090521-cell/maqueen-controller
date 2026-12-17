@@ -2,507 +2,527 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Maqueen Control</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maqueen Controller</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      padding: 20px 16px;
-      background: #101827;
-      color: #f4f7fb;
-      font-family: Arial, "Noto Sans KR", sans-serif;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #e9e9e5;
+  color: #292d2b;
+  font-family: Arial, "Malgun Gothic", sans-serif;
+}
 
-    .app {
-      width: 100%;
-      max-width: 440px;
-      margin: auto;
-    }
+main {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 28px 24px 40px;
+}
 
-    h1 {
-      text-align: center;
-      font-size: 24px;
-      letter-spacing: 1px;
-      margin: 12px 0 5px;
-    }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #c9cbc5;
+  padding-bottom: 18px;
+}
 
-    .subtitle {
-      text-align: center;
-      color: #91a0b6;
-      font-size: 12px;
-      margin-bottom: 25px;
-    }
+h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
 
-    .panel {
-      background: #1b273a;
-      border: 1px solid #2c3b52;
-      border-radius: 18px;
-      padding: 17px;
-      margin-bottom: 17px;
-    }
+.subtitle {
+  margin-top: 5px;
+  color: #737872;
+  font-size: 12px;
+}
 
-    .status-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 13px;
-    }
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #737872;
+}
 
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: #b8c4d5;
-    }
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a5a8a2;
+}
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #e5a34d;
-    }
+.dot.connected {
+  background: #527c60;
+}
 
-    .dot.connected {
-      background: #62d6ad;
-      box-shadow: 0 0 9px #62d6ad;
-    }
+.connect-button {
+  margin-top: 24px;
+  width: 100%;
+  height: 48px;
+  border: 1px solid #343b36;
+  background: #343b36;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-    button {
-      border: none;
-      font-family: inherit;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: none;
-    }
+.connect-button:hover {
+  background: #465149;
+}
 
-    #connectBtn {
-      background: #68d5b0;
-      color: #10251f;
-      border-radius: 11px;
-      padding: 12px 14px;
-      font-size: 13px;
-      font-weight: bold;
-    }
+.connect-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
 
-    #connectBtn:disabled {
-      opacity: .5;
-    }
+.controller {
+  margin-top: 35px;
+  text-align: center;
+}
 
-    .help {
-      color: #91a0b6;
-      font-size: 11px;
-      line-height: 1.6;
-      margin: 0;
-    }
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  margin-bottom: 12px;
+}
 
-    h2 {
-      font-size: 13px;
-      text-align: center;
-      color: #aab8ca;
-      margin: 2px 0 17px;
-    }
+.joystick-area {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  position: relative;
+}
 
-    .pad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 11px;
-      max-width: 330px;
-      margin: auto;
-    }
+.joystick {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 440px;
+  position: relative;
+  border-radius: 50%;
+  background: #d5d7d1;
+  border: 1px solid #b9bdb5;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
 
-    .pad button {
-      height: 83px;
-      border-radius: 17px;
-      background: #2a3a53;
-      border: 1px solid #40516b;
-      color: white;
-      font-size: 13px;
-      font-weight: bold;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
-      box-shadow: 0 4px 0 #0b111c;
-    }
+.joystick:active {
+  cursor: grabbing;
+}
 
-    .pad button:active,
-    .pad button.active {
-      background: #286b60;
-      border-color: #68d5b0;
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #0b111c;
-    }
+.joystick::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px solid #b8bcb4;
+  border-radius: 50%;
+}
 
-    .pad .stop {
-      background: #573443;
-      border-color: #805064;
-    }
+.joystick::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 72%;
+  left: 50%;
+  top: 14%;
+  background: #c0c3bc;
+  transform: translateX(-50%);
+}
 
-    .pad .stop:active {
-      background: #8a4054;
-    }
+.cross-line {
+  position: absolute;
+  width: 72%;
+  height: 2px;
+  left: 14%;
+  top: 50%;
+  background: #c0c3bc;
+  transform: translateY(-50%);
+}
 
-    .arrow {
-      font-size: 29px;
-      line-height: 1;
-    }
+.direction {
+  position: absolute;
+  z-index: 2;
+  color: #777d75;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
 
-    .empty {
-      visibility: hidden;
-    }
+.up { top: 7%; left: 50%; transform: translateX(-50%); }
+.down { bottom: 7%; left: 50%; transform: translateX(-50%); }
+.left { left: 7%; top: 50%; transform: translateY(-50%); }
+.right { right: 7%; top: 50%; transform: translateY(-50%); }
 
-    #message {
-      text-align: center;
-      color: #aab8ca;
-      font-size: 12px;
-      line-height: 1.5;
-      min-height: 20px;
-      margin-top: 17px;
-      overflow-wrap: anywhere;
-    }
+.knob {
+  position: absolute;
+  z-index: 5;
+  width: 27%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #525b53;
+  border: 5px solid #737c73;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.18);
+  pointer-events: none;
+}
 
-    .disabled {
-      opacity: .4;
-      pointer-events: none;
-    }
+.knob::after {
+  content: "";
+  position: absolute;
+  width: 35%;
+  height: 35%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #aeb5aa;
+}
 
-    .footer {
-      text-align: center;
-      color: #8291a8;
-      font-size: 11px;
-      line-height: 1.7;
-      margin-top: 18px;
-    }
-  </style>
+.status-panel {
+  margin-top: 28px;
+  padding: 15px 0;
+  border-top: 1px solid #c9cbc5;
+  border-bottom: 1px solid #c9cbc5;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.status-label {
+  color: #777d75;
+}
+
+.status-value {
+  font-weight: 700;
+}
+
+.help {
+  margin-top: 18px;
+  color: #777d75;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.stop-button {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border: 1px solid #a4a69f;
+  background: #d6d8d1;
+  color: #343b36;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stop-button:hover {
+  background: #c9ccc4;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 20px 18px 30px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .controller {
+    margin-top: 28px;
+  }
+
+  .joystick-area {
+    width: min(100%, 360px);
+  }
+}
+</style>
 </head>
 
 <body>
-<div class="app">
+<main>
 
-  <h1>MAQUEEN CONTROL</h1>
-  <div class="subtitle">SMARTPHONE BLUETOOTH CONTROLLER</div>
+  <header>
+    <div>
+      <h1>MAQUEEN</h1>
+      <div class="subtitle">Wireless Robot Controller</div>
+    </div>
 
-  <section class="panel">
-    <div class="status-line">
-      <div class="status">
-        <span class="dot" id="dot"></span>
-        <span id="statusText">연결되지 않음</span>
+    <div class="connection">
+      <span class="dot" id="connectionDot"></span>
+      <span id="connectionText">연결 안 됨</span>
+    </div>
+  </header>
+
+  <button class="connect-button" id="connectButton">
+    블루투스 연결
+  </button>
+
+  <section class="controller">
+    <div class="section-title">JOYSTICK</div>
+
+    <div class="joystick-area">
+      <div class="joystick" id="joystick">
+        <div class="cross-line"></div>
+
+        <span class="direction up">전진</span>
+        <span class="direction down">후진</span>
+        <span class="direction left">좌회전</span>
+        <span class="direction right">우회전</span>
+
+        <div class="knob" id="knob"></div>
       </div>
-      <button id="connectBtn">블루투스 기기 검색</button>
     </div>
-
-    <p class="help">
-      버튼을 누르면 주변 블루투스 기기를 검색합니다.
-      목록에서 micro:bit를 선택하세요.
-    </p>
   </section>
 
-  <section class="panel">
-    <h2>ROBOT MOVEMENT</h2>
-
-    <div class="pad" id="controlPad">
-      <div class="empty"></div>
-
-      <button data-command="F">
-        <span class="arrow">▲</span>
-        <span>전진</span>
-      </button>
-
-      <div class="empty"></div>
-
-      <button data-command="L">
-        <span class="arrow">◀</span>
-        <span>좌회전</span>
-      </button>
-
-      <button data-command="S" class="stop">
-        <span class="arrow">■</span>
-        <span>정지</span>
-      </button>
-
-      <button data-command="R">
-        <span class="arrow">▶</span>
-        <span>우회전</span>
-      </button>
-
-      <div class="empty"></div>
-
-      <button data-command="B">
-        <span class="arrow">▼</span>
-        <span>후진</span>
-      </button>
-
-      <div class="empty"></div>
-    </div>
-
-    <div id="message">먼저 블루투스를 연결하세요.</div>
-  </section>
-
-  <div class="footer">
-    버튼을 누르고 있는 동안 이동 명령을 보냅니다.<br>
-    손을 떼면 정지 명령을 전송합니다.
+  <div class="status-panel">
+    <span class="status-label">현재 조작</span>
+    <span class="status-value" id="commandText">대기</span>
   </div>
 
-</div>
+  <button class="stop-button" id="stopButton">정지</button>
+
+  <div class="help" id="helpText">
+    연결 전에는 조이스틱을 움직여 미리보기만 할 수 있습니다.
+    블루투스 연결 후 실제 로봇을 조종할 수 있습니다.
+  </div>
+
+</main>
 
 <script>
-  // micro:bit Bluetooth UART 서비스 UUID
-  const UART_SERVICE =
-    '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const UART_SERVICE =
+  "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
-  // 스마트폰에서 micro:bit로 명령을 보내는 특성
-  const UART_RX =
-    '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const UART_RX =
+  "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
-  let device = null;
-  let characteristic = null;
-  let connected = false;
-  let currentCommand = 'S';
-  let repeatTimer = null;
-  let connecting = false;
+const joystick = document.getElementById("joystick");
+const knob = document.getElementById("knob");
 
-  const connectBtn = document.getElementById('connectBtn');
-  const statusText = document.getElementById('statusText');
-  const dot = document.getElementById('dot');
-  const message = document.getElementById('message');
-  const controlPad = document.getElementById('controlPad');
+const connectButton = document.getElementById("connectButton");
+const stopButton = document.getElementById("stopButton");
 
-  function showMessage(text) {
-    message.textContent = text;
+const connectionText = document.getElementById("connectionText");
+const connectionDot = document.getElementById("connectionDot");
+const commandText = document.getElementById("commandText");
+const helpText = document.getElementById("helpText");
+
+let device = null;
+let txCharacteristic = null;
+let connected = false;
+let pointerActive = false;
+let currentCommand = "S";
+
+const encoder = new TextEncoder();
+
+function setConnectionState(value) {
+  connected = value;
+
+  connectionText.textContent = value ? "연결됨" : "연결 안 됨";
+  connectionDot.classList.toggle("connected", value);
+
+  connectButton.textContent = value
+    ? "블루투스 연결 해제"
+    : "블루투스 연결";
+
+  helpText.textContent = value
+    ? "연결되었습니다. 조이스틱을 움직여 로봇을 조종하세요."
+    : "연결 전에는 조이스틱을 움직여 미리보기만 할 수 있습니다.";
+}
+
+async function sendCommand(command) {
+  if (!connected || !txCharacteristic) return;
+
+  try {
+    await txCharacteristic.writeValue(
+      encoder.encode(command + "\n")
+    );
+  } catch (error) {
+    console.error("전송 오류:", error);
+    commandText.textContent = "전송 오류";
   }
+}
 
-  function updateStatus(isConnected, text) {
-    connected = isConnected;
-    statusText.textContent = text;
-    dot.classList.toggle('connected', isConnected);
-    controlPad.classList.toggle('disabled', !isConnected);
-    connectBtn.textContent =
-      isConnected ? '연결 해제' : '블루투스 기기 검색';
-  }
-
-  // micro:bit에 명령 보내기
-  async function sendCommand(command) {
-    if (!connected || !characteristic) return;
-
-    try {
-      // 기존 MakeCode 코드의 NewLine 구분 방식과 맞춤
-      const bytes = new TextEncoder().encode(command + '\n');
-
-      if (
-        characteristic.properties.writeWithoutResponse &&
-        characteristic.writeValueWithoutResponse
-      ) {
-        await characteristic.writeValueWithoutResponse(bytes);
-      } else if (
-        characteristic.properties.write &&
-        characteristic.writeValueWithResponse
-      ) {
-        await characteristic.writeValueWithResponse(bytes);
-      } else if (characteristic.writeValue) {
-        await characteristic.writeValue(bytes);
-      } else {
-        throw new Error('전송 가능한 특성을 찾지 못했습니다.');
-      }
-
-      return true;
-    } catch (error) {
-      showMessage('전송 오류: ' + error.message);
-      return false;
-    }
-  }
-
-  // 버튼을 누르는 동안 명령 반복 전송
-  function startMovement(command) {
-    if (!connected) {
-      showMessage('먼저 micro:bit를 연결하세요.');
-      return;
-    }
-
-    stopRepeat();
-
-    currentCommand = command;
-
-    document.querySelectorAll('[data-command]').forEach(button => {
-      button.classList.toggle(
-        'active',
-        button.dataset.command === command
-      );
-    });
-
-    sendCommand(command);
-    showMessage('이동 명령 전송 중: ' + command);
-
-    // 연결이 잠시 끊기거나 명령이 누락되는 경우를 줄이기 위해 반복 전송
-    repeatTimer = setInterval(() => {
-      if (connected && currentCommand === command) {
-        sendCommand(command);
-      }
-    }, 250);
-  }
-
-  function stopRepeat() {
-    if (repeatTimer !== null) {
-      clearInterval(repeatTimer);
-      repeatTimer = null;
-    }
-  }
-
-  function stopMovement() {
-    stopRepeat();
-
-    document.querySelectorAll('[data-command]').forEach(button => {
-      button.classList.remove('active');
-    });
-
-    if (connected && currentCommand !== 'S') {
-      currentCommand = 'S';
-      sendCommand('S');
-      showMessage('정지 명령 전송');
-    } else {
-      currentCommand = 'S';
-    }
-  }
-
-  // 블루투스 연결
-  async function connectBluetooth() {
-    if (connecting) return;
-
-    if (!window.isSecureContext) {
-      showMessage('HTTPS 환경에서 접속해야 블루투스를 사용할 수 있습니다.');
-      return;
-    }
-
-    if (!navigator.bluetooth) {
-      showMessage(
-        '이 화면에서 Web Bluetooth를 사용할 수 없습니다. ' +
-        '안드로이드 Chrome 및 Apps Script 화면의 지원 여부를 확인해야 합니다.'
-      );
-      return;
-    }
-
-    connecting = true;
-    connectBtn.disabled = true;
-
-    try {
-      showMessage('주변 블루투스 기기를 검색합니다.');
-
-      // 주변 BLE 기기를 표시하고 사용자가 직접 선택
-      device = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: [UART_SERVICE]
-      });
-
-      showMessage(
-        (device.name || '이름 없는 기기') + ' 선택됨. 연결 중...'
-      );
-
-      device.addEventListener(
-        'gattserverdisconnected',
-        handleDisconnect
-      );
-
-      const server = await device.gatt.connect();
-
-      // 선택한 기기에 micro:bit UART 서비스가 있는지 확인
-      const service = await server.getPrimaryService(UART_SERVICE);
-
-      characteristic = await service.getCharacteristic(UART_RX);
-
-      updateStatus(true, device.name || 'micro:bit 연결됨');
-      showMessage('연결 성공! 바퀴를 띄운 상태에서 먼저 시험하세요.');
-
-    } catch (error) {
-      characteristic = null;
-      updateStatus(false, '연결되지 않음');
-
-      if (error.name === 'NotFoundError') {
-        showMessage('기기 선택이 취소되었습니다.');
-      } else if (error.name === 'SecurityError') {
-        showMessage('브라우저에서 블루투스 권한이 허용되지 않았습니다.');
-      } else {
-        showMessage(
-          '연결 실패: ' + error.message +
-          ' / micro:bit의 Bluetooth UART가 켜져 있는지 확인하세요.'
-        );
-      }
-
-    } finally {
-      connecting = false;
-      connectBtn.disabled = false;
-    }
-  }
-
-  async function disconnectBluetooth() {
-    stopMovement();
-
-    if (device && device.gatt && device.gatt.connected) {
+async function connectBluetooth() {
+  if (connected) {
+    if (device && device.gatt.connected) {
       device.gatt.disconnect();
     }
-
-    characteristic = null;
-    device = null;
-
-    updateStatus(false, '연결되지 않음');
-    showMessage('블루투스 연결을 해제했습니다.');
+    return;
   }
 
-  function handleDisconnect() {
-    stopRepeat();
-    characteristic = null;
-    currentCommand = 'S';
-
-    document.querySelectorAll('[data-command]').forEach(button => {
-      button.classList.remove('active');
-    });
-
-    updateStatus(false, '연결 끊김');
-    showMessage('연결이 끊어졌습니다. 로봇 상태를 확인하세요.');
+  if (!navigator.bluetooth) {
+    alert("이 브라우저는 Web Bluetooth를 지원하지 않습니다. PC 크롬 또는 엣지에서 HTTPS 주소로 접속해 주세요.");
+    return;
   }
 
-  connectBtn.addEventListener('click', () => {
-    if (connected) {
-      disconnectBluetooth();
-    } else {
-      connectBluetooth();
-    }
-  });
+  try {
+    connectButton.disabled = true;
+    connectButton.textContent = "기기 찾는 중...";
 
-  // 방향 버튼 이벤트
-  document.querySelectorAll('[data-command]').forEach(button => {
-    const command = button.dataset.command;
-
-    button.addEventListener('pointerdown', event => {
-      event.preventDefault();
-
-      if (command === 'S') {
-        stopMovement();
-      } else {
-        startMovement(command);
-      }
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: [UART_SERVICE] }]
     });
-  });
 
-  // 손을 떼거나 화면 밖으로 나가면 정지
-  window.addEventListener('pointerup', stopMovement);
-  window.addEventListener('pointercancel', stopMovement);
-  window.addEventListener('blur', stopMovement);
+    device.addEventListener(
+      "gattserverdisconnected",
+      disconnected
+    );
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopMovement();
-  });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(UART_SERVICE);
 
-  window.addEventListener('pagehide', () => {
-    stopMovement();
-  });
+    txCharacteristic = await service.getCharacteristic(UART_RX);
 
-  updateStatus(false, '연결되지 않음');
+    setConnectionState(true);
+    commandText.textContent = "연결 완료";
+
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      "블루투스 연결에 실패했습니다.\n" +
+      "micro:bit의 UART 서비스가 켜져 있는지 확인해 주세요."
+    );
+
+    setConnectionState(false);
+
+  } finally {
+    connectButton.disabled = false;
+  }
+}
+
+function disconnected() {
+  txCharacteristic = null;
+  setConnectionState(false);
+  currentCommand = "S";
+  commandText.textContent = "연결 끊김";
+  resetKnob();
+}
+
+function getCommand(dx, dy) {
+  if (Math.abs(dx) < 0.12 && Math.abs(dy) < 0.12) {
+    return "S";
+  }
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    return dx < 0 ? "L" : "R";
+  }
+
+  return dy < 0 ? "F" : "B";
+}
+
+function commandName(command) {
+  const names = {
+    F: "전진",
+    B: "후진",
+    L: "좌회전",
+    R: "우회전",
+    S: "정지"
+  };
+
+  return names[command] || "대기";
+}
+
+function resetKnob() {
+  knob.style.left = "50%";
+  knob.style.top = "50%";
+}
+
+function moveJoystick(event) {
+  const rect = joystick.getBoundingClientRect();
+
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+
+  let dx = event.clientX - rect.left - centerX;
+  let dy = event.clientY - rect.top - centerY;
+
+  const maxDistance = rect.width * 0.30;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+
+  if (distance > maxDistance) {
+    dx = dx / distance * maxDistance;
+    dy = dy / distance * maxDistance;
+  }
+
+  const x = centerX + dx;
+  const y = centerY + dy;
+
+  knob.style.left = `${x / rect.width * 100}%`;
+  knob.style.top = `${y / rect.height * 100}%`;
+
+  const command = getCommand(
+    dx / maxDistance,
+    dy / maxDistance
+  );
+
+  if (command !== currentCommand) {
+    currentCommand = command;
+    commandText.textContent =
+      connected ? commandName(command) :
+      commandName(command) + " (미리보기)";
+
+    sendCommand(command);
+  }
+}
+
+joystick.addEventListener("pointerdown", (event) => {
+  pointerActive = true;
+  joystick.setPointerCapture(event.pointerId);
+  moveJoystick(event);
+});
+
+joystick.addEventListener("pointermove", (event) => {
+  if (!pointerActive) return;
+  moveJoystick(event);
+});
+
+function releaseJoystick() {
+  if (!pointerActive) return;
+
+  pointerActive = false;
+  resetKnob();
+
+  currentCommand = "S";
+  commandText.textContent = connected
+    ? "정지"
+    : "대기";
+
+  sendCommand("S");
+}
+
+joystick.addEventListener("pointerup", releaseJoystick);
+joystick.addEventListener("pointercancel", releaseJoystick);
+
+stopButton.addEventListener("click", () => {
+  currentCommand = "S";
+  resetKnob();
+
+  commandText.textContent = connected
+    ? "정지"
+    : "대기";
+
+  sendCommand("S");
+});
+
+connectButton.addEventListener("click", connectBluetooth);
+
+setConnectionState(false);
 </script>
 </body>
 </html>
