@@ -1,1 +1,508 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Maqueen Control</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      background: #101827;
+      color: #f4f7fb;
+      font-family: Arial, "Noto Sans KR", sans-serif;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 1px;
+      margin: 12px 0 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #91a0b6;
+      font-size: 12px;
+      margin-bottom: 25px;
+    }
+
+    .panel {
+      background: #1b273a;
+      border: 1px solid #2c3b52;
+      border-radius: 18px;
+      padding: 17px;
+      margin-bottom: 17px;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #b8c4d5;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e5a34d;
+    }
+
+    .dot.connected {
+      background: #62d6ad;
+      box-shadow: 0 0 9px #62d6ad;
+    }
+
+    button {
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+
+    #connectBtn {
+      background: #68d5b0;
+      color: #10251f;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    #connectBtn:disabled {
+      opacity: .5;
+    }
+
+    .help {
+      color: #91a0b6;
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 13px;
+      text-align: center;
+      color: #aab8ca;
+      margin: 2px 0 17px;
+    }
+
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      max-width: 330px;
+      margin: auto;
+    }
+
+    .pad button {
+      height: 83px;
+      border-radius: 17px;
+      background: #2a3a53;
+      border: 1px solid #40516b;
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 0 #0b111c;
+    }
+
+    .pad button:active,
+    .pad button.active {
+      background: #286b60;
+      border-color: #68d5b0;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0b111c;
+    }
+
+    .pad .stop {
+      background: #573443;
+      border-color: #805064;
+    }
+
+    .pad .stop:active {
+      background: #8a4054;
+    }
+
+    .arrow {
+      font-size: 29px;
+      line-height: 1;
+    }
+
+    .empty {
+      visibility: hidden;
+    }
+
+    #message {
+      text-align: center;
+      color: #aab8ca;
+      font-size: 12px;
+      line-height: 1.5;
+      min-height: 20px;
+      margin-top: 17px;
+      overflow-wrap: anywhere;
+    }
+
+    .disabled {
+      opacity: .4;
+      pointer-events: none;
+    }
+
+    .footer {
+      text-align: center;
+      color: #8291a8;
+      font-size: 11px;
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <h1>MAQUEEN CONTROL</h1>
+  <div class="subtitle">SMARTPHONE BLUETOOTH CONTROLLER</div>
+
+  <section class="panel">
+    <div class="status-line">
+      <div class="status">
+        <span class="dot" id="dot"></span>
+        <span id="statusText">연결되지 않음</span>
+      </div>
+      <button id="connectBtn">블루투스 기기 검색</button>
+    </div>
+
+    <p class="help">
+      버튼을 누르면 주변 블루투스 기기를 검색합니다.
+      목록에서 micro:bit를 선택하세요.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>ROBOT MOVEMENT</h2>
+
+    <div class="pad" id="controlPad">
+      <div class="empty"></div>
+
+      <button data-command="F">
+        <span class="arrow">▲</span>
+        <span>전진</span>
+      </button>
+
+      <div class="empty"></div>
+
+      <button data-command="L">
+        <span class="arrow">◀</span>
+        <span>좌회전</span>
+      </button>
+
+      <button data-command="S" class="stop">
+        <span class="arrow">■</span>
+        <span>정지</span>
+      </button>
+
+      <button data-command="R">
+        <span class="arrow">▶</span>
+        <span>우회전</span>
+      </button>
+
+      <div class="empty"></div>
+
+      <button data-command="B">
+        <span class="arrow">▼</span>
+        <span>후진</span>
+      </button>
+
+      <div class="empty"></div>
+    </div>
+
+    <div id="message">먼저 블루투스를 연결하세요.</div>
+  </section>
+
+  <div class="footer">
+    버튼을 누르고 있는 동안 이동 명령을 보냅니다.<br>
+    손을 떼면 정지 명령을 전송합니다.
+  </div>
+
+</div>
+
+<script>
+  // micro:bit Bluetooth UART 서비스 UUID
+  const UART_SERVICE =
+    '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+
+  // 스마트폰에서 micro:bit로 명령을 보내는 특성
+  const UART_RX =
+    '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+
+  let device = null;
+  let characteristic = null;
+  let connected = false;
+  let currentCommand = 'S';
+  let repeatTimer = null;
+  let connecting = false;
+
+  const connectBtn = document.getElementById('connectBtn');
+  const statusText = document.getElementById('statusText');
+  const dot = document.getElementById('dot');
+  const message = document.getElementById('message');
+  const controlPad = document.getElementById('controlPad');
+
+  function showMessage(text) {
+    message.textContent = text;
+  }
+
+  function updateStatus(isConnected, text) {
+    connected = isConnected;
+    statusText.textContent = text;
+    dot.classList.toggle('connected', isConnected);
+    controlPad.classList.toggle('disabled', !isConnected);
+    connectBtn.textContent =
+      isConnected ? '연결 해제' : '블루투스 기기 검색';
+  }
+
+  // micro:bit에 명령 보내기
+  async function sendCommand(command) {
+    if (!connected || !characteristic) return;
+
+    try {
+      // 기존 MakeCode 코드의 NewLine 구분 방식과 맞춤
+      const bytes = new TextEncoder().encode(command + '\n');
+
+      if (
+        characteristic.properties.writeWithoutResponse &&
+        characteristic.writeValueWithoutResponse
+      ) {
+        await characteristic.writeValueWithoutResponse(bytes);
+      } else if (
+        characteristic.properties.write &&
+        characteristic.writeValueWithResponse
+      ) {
+        await characteristic.writeValueWithResponse(bytes);
+      } else if (characteristic.writeValue) {
+        await characteristic.writeValue(bytes);
+      } else {
+        throw new Error('전송 가능한 특성을 찾지 못했습니다.');
+      }
+
+      return true;
+    } catch (error) {
+      showMessage('전송 오류: ' + error.message);
+      return false;
+    }
+  }
+
+  // 버튼을 누르는 동안 명령 반복 전송
+  function startMovement(command) {
+    if (!connected) {
+      showMessage('먼저 micro:bit를 연결하세요.');
+      return;
+    }
+
+    stopRepeat();
+
+    currentCommand = command;
+
+    document.querySelectorAll('[data-command]').forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.dataset.command === command
+      );
+    });
+
+    sendCommand(command);
+    showMessage('이동 명령 전송 중: ' + command);
+
+    // 연결이 잠시 끊기거나 명령이 누락되는 경우를 줄이기 위해 반복 전송
+    repeatTimer = setInterval(() => {
+      if (connected && currentCommand === command) {
+        sendCommand(command);
+      }
+    }, 250);
+  }
+
+  function stopRepeat() {
+    if (repeatTimer !== null) {
+      clearInterval(repeatTimer);
+      repeatTimer = null;
+    }
+  }
+
+  function stopMovement() {
+    stopRepeat();
+
+    document.querySelectorAll('[data-command]').forEach(button => {
+      button.classList.remove('active');
+    });
+
+    if (connected && currentCommand !== 'S') {
+      currentCommand = 'S';
+      sendCommand('S');
+      showMessage('정지 명령 전송');
+    } else {
+      currentCommand = 'S';
+    }
+  }
+
+  // 블루투스 연결
+  async function connectBluetooth() {
+    if (connecting) return;
+
+    if (!window.isSecureContext) {
+      showMessage('HTTPS 환경에서 접속해야 블루투스를 사용할 수 있습니다.');
+      return;
+    }
+
+    if (!navigator.bluetooth) {
+      showMessage(
+        '이 화면에서 Web Bluetooth를 사용할 수 없습니다. ' +
+        '안드로이드 Chrome 및 Apps Script 화면의 지원 여부를 확인해야 합니다.'
+      );
+      return;
+    }
+
+    connecting = true;
+    connectBtn.disabled = true;
+
+    try {
+      showMessage('주변 블루투스 기기를 검색합니다.');
+
+      // 주변 BLE 기기를 표시하고 사용자가 직접 선택
+      device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [UART_SERVICE]
+      });
+
+      showMessage(
+        (device.name || '이름 없는 기기') + ' 선택됨. 연결 중...'
+      );
+
+      device.addEventListener(
+        'gattserverdisconnected',
+        handleDisconnect
+      );
+
+      const server = await device.gatt.connect();
+
+      // 선택한 기기에 micro:bit UART 서비스가 있는지 확인
+      const service = await server.getPrimaryService(UART_SERVICE);
+
+      characteristic = await service.getCharacteristic(UART_RX);
+
+      updateStatus(true, device.name || 'micro:bit 연결됨');
+      showMessage('연결 성공! 바퀴를 띄운 상태에서 먼저 시험하세요.');
+
+    } catch (error) {
+      characteristic = null;
+      updateStatus(false, '연결되지 않음');
+
+      if (error.name === 'NotFoundError') {
+        showMessage('기기 선택이 취소되었습니다.');
+      } else if (error.name === 'SecurityError') {
+        showMessage('브라우저에서 블루투스 권한이 허용되지 않았습니다.');
+      } else {
+        showMessage(
+          '연결 실패: ' + error.message +
+          ' / micro:bit의 Bluetooth UART가 켜져 있는지 확인하세요.'
+        );
+      }
+
+    } finally {
+      connecting = false;
+      connectBtn.disabled = false;
+    }
+  }
+
+  async function disconnectBluetooth() {
+    stopMovement();
+
+    if (device && device.gatt && device.gatt.connected) {
+      device.gatt.disconnect();
+    }
+
+    characteristic = null;
+    device = null;
+
+    updateStatus(false, '연결되지 않음');
+    showMessage('블루투스 연결을 해제했습니다.');
+  }
+
+  function handleDisconnect() {
+    stopRepeat();
+    characteristic = null;
+    currentCommand = 'S';
+
+    document.querySelectorAll('[data-command]').forEach(button => {
+      button.classList.remove('active');
+    });
+
+    updateStatus(false, '연결 끊김');
+    showMessage('연결이 끊어졌습니다. 로봇 상태를 확인하세요.');
+  }
+
+  connectBtn.addEventListener('click', () => {
+    if (connected) {
+      disconnectBluetooth();
+    } else {
+      connectBluetooth();
+    }
+  });
+
+  // 방향 버튼 이벤트
+  document.querySelectorAll('[data-command]').forEach(button => {
+    const command = button.dataset.command;
+
+    button.addEventListener('pointerdown', event => {
+      event.preventDefault();
+
+      if (command === 'S') {
+        stopMovement();
+      } else {
+        startMovement(command);
+      }
+    });
+  });
+
+  // 손을 떼거나 화면 밖으로 나가면 정지
+  window.addEventListener('pointerup', stopMovement);
+  window.addEventListener('pointercancel', stopMovement);
+  window.addEventListener('blur', stopMovement);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopMovement();
+  });
+
+  window.addEventListener('pagehide', () => {
+    stopMovement();
+  });
+
+  updateStatus(false, '연결되지 않음');
+</script>
+</body>
+</html>
