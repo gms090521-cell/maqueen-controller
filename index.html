@@ -4,250 +4,245 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maqueen Controller</title>
+<title>Maqueen</title>
 
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --bg: #d8d3c8;
+  --ink: #24251f;
+  --muted: #77766d;
+  --line: #aaa69a;
+  --well: #bcb8ad;
+  --stick: #393b34;
 }
+
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #e9e9e5;
-  color: #292d2b;
+  background: var(--bg);
+  color: var(--ink);
   font-family: Arial, "Malgun Gothic", sans-serif;
 }
 
 main {
-  width: min(100%, 760px);
-  margin: 0 auto;
-  padding: 28px 24px 40px;
+  width: min(100%, 660px);
+  min-height: 100vh;
+  margin: auto;
+  padding: 22px 26px 30px;
+  display: flex;
+  flex-direction: column;
 }
 
 header {
+  height: 42px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #c9cbc5;
-  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
+.brand {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .16em;
 }
 
-.subtitle {
-  margin-top: 5px;
-  color: #737872;
-  font-size: 12px;
-}
-
-.connection {
+.right-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: #737872;
+  gap: 13px;
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
+#state {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+#state::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
   border-radius: 50%;
-  background: #a5a8a2;
+  background: #8a887e;
 }
 
-.dot.connected {
-  background: #527c60;
+#state.on::before {
+  background: #526b45;
 }
 
-.connect-button {
-  margin-top: 24px;
-  width: 100%;
-  height: 48px;
-  border: 1px solid #343b36;
-  background: #343b36;
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
+#connect {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  height: 29px;
+  padding: 0 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 
-.connect-button:hover {
-  background: #465149;
+#connect:hover {
+  background: rgba(36,37,31,.07);
 }
 
-.connect-button:disabled {
-  opacity: 0.55;
-  cursor: wait;
+.stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 26px 0 18px;
 }
 
-.controller {
-  margin-top: 35px;
-  text-align: center;
-}
-
-.section-title {
-  font-size: 13px;
-  font-weight: 700;
-  text-align: left;
-  margin-bottom: 12px;
-}
-
-.joystick-area {
-  width: min(100%, 440px);
-  margin: 0 auto;
+.control-wrap {
+  width: min(78vw, 430px);
   position: relative;
 }
 
-.joystick {
+.control {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
-  max-height: 440px;
-  position: relative;
   border-radius: 50%;
-  background: #d5d7d1;
-  border: 1px solid #b9bdb5;
+  background:
+    radial-gradient(circle at 50% 50%, #c9c5ba 0 39%, transparent 39.3%),
+    var(--well);
+  border: 1px solid #969388;
+  box-shadow:
+    inset 0 2px 5px rgba(35,34,29,.18),
+    inset 0 -2px 3px rgba(255,255,255,.22),
+    0 2px 0 rgba(255,255,255,.25);
   touch-action: none;
   user-select: none;
   cursor: grab;
 }
 
-.joystick:active {
+.control:active {
   cursor: grabbing;
 }
 
-.joystick::before {
-  content: "";
+.track {
   position: absolute;
-  inset: 15%;
-  border: 1px solid #b8bcb4;
+  inset: 10%;
+  border: 1px solid rgba(62,62,54,.25);
   border-radius: 50%;
-}
-
-.joystick::after {
-  content: "";
-  position: absolute;
-  width: 2px;
-  height: 72%;
-  left: 50%;
-  top: 14%;
-  background: #c0c3bc;
-  transform: translateX(-50%);
-}
-
-.cross-line {
-  position: absolute;
-  width: 72%;
-  height: 2px;
-  left: 14%;
-  top: 50%;
-  background: #c0c3bc;
-  transform: translateY(-50%);
-}
-
-.direction {
-  position: absolute;
-  z-index: 2;
-  color: #777d75;
-  font-size: 12px;
-  font-weight: 600;
   pointer-events: none;
 }
 
-.up { top: 7%; left: 50%; transform: translateX(-50%); }
-.down { bottom: 7%; left: 50%; transform: translateX(-50%); }
-.left { left: 7%; top: 50%; transform: translateY(-50%); }
-.right { right: 7%; top: 50%; transform: translateY(-50%); }
-
-.knob {
+.track-inner {
   position: absolute;
-  z-index: 5;
-  width: 27%;
+  inset: 24%;
+  border: 1px solid rgba(62,62,54,.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.axis-x, .axis-y {
+  position: absolute;
+  background: rgba(62,62,54,.18);
+  pointer-events: none;
+}
+
+.axis-x {
+  width: 76%;
+  height: 1px;
+  left: 12%;
+  top: 50%;
+}
+
+.axis-y {
+  height: 76%;
+  width: 1px;
+  top: 12%;
+  left: 50%;
+}
+
+.stick {
+  position: absolute;
+  width: 30%;
   aspect-ratio: 1;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   border-radius: 50%;
-  background: #525b53;
-  border: 5px solid #737c73;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.18);
+  background: radial-gradient(
+    circle at 36% 30%,
+    #55574f 0,
+    #393b34 58%,
+    #292b26 100%
+  );
+  border: 5px solid #55574e;
+  box-shadow:
+    0 7px 12px rgba(28,28,24,.28),
+    inset 0 1px 2px rgba(255,255,255,.18);
   pointer-events: none;
 }
 
-.knob::after {
+.stick::before {
   content: "";
   position: absolute;
-  width: 35%;
-  height: 35%;
+  inset: 18%;
+  border-radius: 50%;
+  border: 1px solid rgba(220,216,204,.22);
+}
+
+.stick::after {
+  content: "";
+  position: absolute;
+  width: 13%;
+  height: 13%;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%,-50%);
   border-radius: 50%;
-  background: #aeb5aa;
+  background: #b5b0a3;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
 }
 
-.status-panel {
-  margin-top: 28px;
-  padding: 15px 0;
-  border-top: 1px solid #c9cbc5;
-  border-bottom: 1px solid #c9cbc5;
+.bottom {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  min-height: 44px;
 }
 
-.status-label {
-  color: #777d75;
-}
-
-.status-value {
-  font-weight: 700;
-}
-
-.help {
-  margin-top: 18px;
-  color: #777d75;
+#direction {
   font-size: 12px;
-  line-height: 1.7;
+  font-weight: 700;
+  letter-spacing: .08em;
 }
 
-.stop-button {
-  width: 100%;
-  height: 48px;
-  margin-top: 20px;
-  border: 1px solid #a4a69f;
-  background: #d6d8d1;
-  color: #343b36;
-  font-size: 14px;
+#stop {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  background: transparent;
+  height: 31px;
+  min-width: 76px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: .08em;
   cursor: pointer;
 }
 
-.stop-button:hover {
-  background: #c9ccc4;
+#stop:active {
+  background: rgba(36,37,31,.12);
 }
 
 @media (max-width: 480px) {
   main {
-    padding: 20px 18px 30px;
+    padding: 16px 18px 22px;
   }
 
-  h1 {
-    font-size: 20px;
+  .control-wrap {
+    width: min(84vw, 390px);
   }
 
-  .controller {
-    margin-top: 28px;
-  }
-
-  .joystick-area {
-    width: min(100%, 360px);
+  .stage {
+    padding: 20px 0;
   }
 }
 </style>
@@ -256,273 +251,220 @@ h1 {
 <body>
 <main>
 
-  <header>
-    <div>
-      <h1>MAQUEEN</h1>
-      <div class="subtitle">Wireless Robot Controller</div>
-    </div>
+<header>
+  <div class="brand">MAQUEEN</div>
 
-    <div class="connection">
-      <span class="dot" id="connectionDot"></span>
-      <span id="connectionText">연결 안 됨</span>
-    </div>
-  </header>
-
-  <button class="connect-button" id="connectButton">
-    블루투스 연결
-  </button>
-
-  <section class="controller">
-    <div class="section-title">JOYSTICK</div>
-
-    <div class="joystick-area">
-      <div class="joystick" id="joystick">
-        <div class="cross-line"></div>
-
-        <span class="direction up">전진</span>
-        <span class="direction down">후진</span>
-        <span class="direction left">좌회전</span>
-        <span class="direction right">우회전</span>
-
-        <div class="knob" id="knob"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="status-panel">
-    <span class="status-label">현재 조작</span>
-    <span class="status-value" id="commandText">대기</span>
+  <div class="right-head">
+    <span id="state">OFFLINE</span>
+    <button id="connect">CONNECT</button>
   </div>
+</header>
 
-  <button class="stop-button" id="stopButton">정지</button>
-
-  <div class="help" id="helpText">
-    연결 전에는 조이스틱을 움직여 미리보기만 할 수 있습니다.
-    블루투스 연결 후 실제 로봇을 조종할 수 있습니다.
+<section class="stage">
+  <div class="control-wrap">
+    <div class="control" id="control">
+      <div class="track"></div>
+      <div class="track-inner"></div>
+      <div class="axis-x"></div>
+      <div class="axis-y"></div>
+      <div class="stick" id="stick"></div>
+    </div>
   </div>
+</section>
+
+<footer class="bottom">
+  <span id="direction">IDLE</span>
+  <button id="stop">STOP</button>
+</footer>
 
 </main>
 
 <script>
-const UART_SERVICE =
-  "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const SERVICE =
+"6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 
-const UART_RX =
-  "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-
-const joystick = document.getElementById("joystick");
-const knob = document.getElementById("knob");
-
-const connectButton = document.getElementById("connectButton");
-const stopButton = document.getElementById("stopButton");
-
-const connectionText = document.getElementById("connectionText");
-const connectionDot = document.getElementById("connectionDot");
-const commandText = document.getElementById("commandText");
-const helpText = document.getElementById("helpText");
-
-let device = null;
-let txCharacteristic = null;
-let connected = false;
-let pointerActive = false;
-let currentCommand = "S";
+const RX =
+"6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 
 const encoder = new TextEncoder();
 
-function setConnectionState(value) {
+const control = document.getElementById("control");
+const stick = document.getElementById("stick");
+const state = document.getElementById("state");
+const connectButton = document.getElementById("connect");
+const directionLabel = document.getElementById("direction");
+const stopButton = document.getElementById("stop");
+
+let device = null;
+let characteristic = null;
+let connected = false;
+let dragging = false;
+let lastCommand = "S";
+let sendQueue = Promise.resolve();
+
+const labels = {
+  F: "FORWARD",
+  B: "REVERSE",
+  L: "LEFT",
+  R: "RIGHT",
+  S: "IDLE"
+};
+
+function send(command) {
+  if (!connected || !characteristic) return;
+
+  sendQueue = sendQueue.then(() =>
+    characteristic.writeValue(
+      encoder.encode(command + "\n")
+    )
+  ).catch(error => console.error(error));
+}
+
+function setConnected(value) {
   connected = value;
 
-  connectionText.textContent = value ? "연결됨" : "연결 안 됨";
-  connectionDot.classList.toggle("connected", value);
+  state.textContent = value ? "CONNECTED" : "OFFLINE";
+  state.classList.toggle("on", value);
 
-  connectButton.textContent = value
-    ? "블루투스 연결 해제"
-    : "블루투스 연결";
-
-  helpText.textContent = value
-    ? "연결되었습니다. 조이스틱을 움직여 로봇을 조종하세요."
-    : "연결 전에는 조이스틱을 움직여 미리보기만 할 수 있습니다.";
+  connectButton.textContent =
+    value ? "DISCONNECT" : "CONNECT";
 }
 
-async function sendCommand(command) {
-  if (!connected || !txCharacteristic) return;
-
-  try {
-    await txCharacteristic.writeValue(
-      encoder.encode(command + "\n")
-    );
-  } catch (error) {
-    console.error("전송 오류:", error);
-    commandText.textContent = "전송 오류";
-  }
+function onDisconnect() {
+  characteristic = null;
+  setConnected(false);
+  lastCommand = "S";
+  directionLabel.textContent = "IDLE";
+  centerStick();
 }
 
-async function connectBluetooth() {
+async function connect() {
   if (connected) {
-    if (device && device.gatt.connected) {
+    if (device?.gatt?.connected) {
       device.gatt.disconnect();
     }
     return;
   }
 
   if (!navigator.bluetooth) {
-    alert("이 브라우저는 Web Bluetooth를 지원하지 않습니다. PC 크롬 또는 엣지에서 HTTPS 주소로 접속해 주세요.");
+    alert("PC Chrome 또는 Edge의 HTTPS 페이지에서 실행해 주세요.");
     return;
   }
 
   try {
     connectButton.disabled = true;
-    connectButton.textContent = "기기 찾는 중...";
 
     device = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [UART_SERVICE] }]
+      filters: [{ services: [SERVICE] }]
     });
 
     device.addEventListener(
       "gattserverdisconnected",
-      disconnected
+      onDisconnect
     );
 
     const server = await device.gatt.connect();
-    const service = await server.getPrimaryService(UART_SERVICE);
+    const service = await server.getPrimaryService(SERVICE);
 
-    txCharacteristic = await service.getCharacteristic(UART_RX);
+    characteristic =
+      await service.getCharacteristic(RX);
 
-    setConnectionState(true);
-    commandText.textContent = "연결 완료";
+    setConnected(true);
 
   } catch (error) {
     console.error(error);
-
-    alert(
-      "블루투스 연결에 실패했습니다.\n" +
-      "micro:bit의 UART 서비스가 켜져 있는지 확인해 주세요."
-    );
-
-    setConnectionState(false);
+    setConnected(false);
+    alert("연결에 실패했습니다. micro:bit UART 서비스를 확인해 주세요.");
 
   } finally {
     connectButton.disabled = false;
   }
 }
 
-function disconnected() {
-  txCharacteristic = null;
-  setConnectionState(false);
-  currentCommand = "S";
-  commandText.textContent = "연결 끊김";
-  resetKnob();
+function centerStick() {
+  stick.style.left = "50%";
+  stick.style.top = "50%";
 }
 
-function getCommand(dx, dy) {
-  if (Math.abs(dx) < 0.12 && Math.abs(dy) < 0.12) {
-    return "S";
+function updateStick(event) {
+  const rect = control.getBoundingClientRect();
+
+  const cx = rect.width / 2;
+  const cy = rect.height / 2;
+
+  let x = event.clientX - rect.left - cx;
+  let y = event.clientY - rect.top - cy;
+
+  const max = rect.width * 0.34;
+  const length = Math.hypot(x, y);
+
+  if (length > max) {
+    x = x / length * max;
+    y = y / length * max;
   }
 
-  if (Math.abs(dx) > Math.abs(dy)) {
-    return dx < 0 ? "L" : "R";
+  stick.style.left =
+    `${(cx + x) / rect.width * 100}%`;
+
+  stick.style.top =
+    `${(cy + y) / rect.height * 100}%`;
+
+  const nx = x / max;
+  const ny = y / max;
+
+  let command = "S";
+
+  if (Math.max(Math.abs(nx), Math.abs(ny)) > 0.16) {
+    if (Math.abs(nx) > Math.abs(ny)) {
+      command = nx < 0 ? "L" : "R";
+    } else {
+      command = ny < 0 ? "F" : "B";
+    }
   }
 
-  return dy < 0 ? "F" : "B";
-}
+  directionLabel.textContent = labels[command];
 
-function commandName(command) {
-  const names = {
-    F: "전진",
-    B: "후진",
-    L: "좌회전",
-    R: "우회전",
-    S: "정지"
-  };
-
-  return names[command] || "대기";
-}
-
-function resetKnob() {
-  knob.style.left = "50%";
-  knob.style.top = "50%";
-}
-
-function moveJoystick(event) {
-  const rect = joystick.getBoundingClientRect();
-
-  const centerX = rect.width / 2;
-  const centerY = rect.height / 2;
-
-  let dx = event.clientX - rect.left - centerX;
-  let dy = event.clientY - rect.top - centerY;
-
-  const maxDistance = rect.width * 0.30;
-  const distance = Math.sqrt(dx * dx + dy * dy);
-
-  if (distance > maxDistance) {
-    dx = dx / distance * maxDistance;
-    dy = dy / distance * maxDistance;
-  }
-
-  const x = centerX + dx;
-  const y = centerY + dy;
-
-  knob.style.left = `${x / rect.width * 100}%`;
-  knob.style.top = `${y / rect.height * 100}%`;
-
-  const command = getCommand(
-    dx / maxDistance,
-    dy / maxDistance
-  );
-
-  if (command !== currentCommand) {
-    currentCommand = command;
-    commandText.textContent =
-      connected ? commandName(command) :
-      commandName(command) + " (미리보기)";
-
-    sendCommand(command);
+  if (command !== lastCommand) {
+    lastCommand = command;
+    send(command);
   }
 }
 
-joystick.addEventListener("pointerdown", (event) => {
-  pointerActive = true;
-  joystick.setPointerCapture(event.pointerId);
-  moveJoystick(event);
+control.addEventListener("pointerdown", event => {
+  dragging = true;
+  control.setPointerCapture(event.pointerId);
+  updateStick(event);
 });
 
-joystick.addEventListener("pointermove", (event) => {
-  if (!pointerActive) return;
-  moveJoystick(event);
+control.addEventListener("pointermove", event => {
+  if (dragging) updateStick(event);
 });
 
-function releaseJoystick() {
-  if (!pointerActive) return;
+function release() {
+  if (!dragging) return;
 
-  pointerActive = false;
-  resetKnob();
+  dragging = false;
+  centerStick();
 
-  currentCommand = "S";
-  commandText.textContent = connected
-    ? "정지"
-    : "대기";
+  lastCommand = "S";
+  directionLabel.textContent = "IDLE";
 
-  sendCommand("S");
+  send("S");
 }
 
-joystick.addEventListener("pointerup", releaseJoystick);
-joystick.addEventListener("pointercancel", releaseJoystick);
+control.addEventListener("pointerup", release);
+control.addEventListener("pointercancel", release);
 
 stopButton.addEventListener("click", () => {
-  currentCommand = "S";
-  resetKnob();
-
-  commandText.textContent = connected
-    ? "정지"
-    : "대기";
-
-  sendCommand("S");
+  centerStick();
+  lastCommand = "S";
+  directionLabel.textContent = "IDLE";
+  send("S");
 });
 
-connectButton.addEventListener("click", connectBluetooth);
+connectButton.addEventListener("click", connect);
 
-setConnectionState(false);
+setConnected(false);
 </script>
 </body>
 </html>
